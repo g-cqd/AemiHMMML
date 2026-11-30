@@ -12,13 +12,13 @@ let strictSettings: [SwiftSetting] = [
 ]
 
 let aemiDependency: Package.Dependency = .package(
-    url: "https://github.com/Aemi-Studio/aemi.git",
-    revision: "4a09fe9f7d8a0d3d3b0b406456e842eb7064a654"
+    url: "https://github.com/g-cqd/Aemi.git",
+    revision: "3086356640a9d5128a5fb460058c84c8ef1e7530"
 )
 
 let aemiJSONDependency: Package.Dependency = .package(
     url: "https://github.com/g-cqd/AemiJSON.git",
-    revision: "32d0bf127de787da81b3d606931556317dff5b1d"
+    revision: "b0a21e0f42ee2490931fa12fd0f8e2c78ed3e127"
 )
 let collectionsDependency: Package.Dependency = .package(
     url: "https://github.com/apple/swift-collections.git",
@@ -43,16 +43,16 @@ let package = Package(
         .testTarget(name: "AemiConfigLinesTests", dependencies: ["AemiConfigLines"], swiftSettings: strictSettings),
         .target(
             name: "AemiKDL",
-            dependencies: [.product(name: "AemiKernel", package: "aemi")],
+            dependencies: [.product(name: "AemiKernel", package: "Aemi")],
             swiftSettings: strictSettings
         ),
         .testTarget(name: "AemiKDLTests", dependencies: ["AemiKDL"], swiftSettings: strictSettings),
         .target(
             name: "AemiHMMMLCore",
             dependencies: [
-                .product(name: "AemiKernel", package: "aemi"),
-                .product(name: "AemiKernels", package: "aemi"),
-                .product(name: "AemiText", package: "aemi")
+                .product(name: "AemiKernel", package: "Aemi"),
+                .product(name: "AemiKernels", package: "Aemi"),
+                .product(name: "AemiText", package: "Aemi")
             ],
             swiftSettings: strictSettings
         ),
@@ -60,8 +60,8 @@ let package = Package(
             name: "AemiTOML",
             dependencies: [
                 "AemiHMMMLCore",
-                .product(name: "AemiKernel", package: "aemi"),
-                .product(name: "AemiKernels", package: "aemi")
+                .product(name: "AemiKernel", package: "Aemi"),
+                .product(name: "AemiKernels", package: "Aemi")
             ],
             swiftSettings: strictSettings
         ),
@@ -69,14 +69,14 @@ let package = Package(
             name: "AemiYAML",
             dependencies: [
                 "AemiHMMMLCore",
-                .product(name: "AemiKernel", package: "aemi"),
-                .product(name: "AemiKernels", package: "aemi")
+                .product(name: "AemiKernel", package: "Aemi"),
+                .product(name: "AemiKernels", package: "Aemi")
             ],
             swiftSettings: strictSettings
         ),
         .testTarget(
             name: "AemiYAMLTests",
-            dependencies: ["AemiYAML", "AemiHMMMLCore", .product(name: "AemiTestKit", package: "aemi")],
+            dependencies: ["AemiYAML", "AemiHMMMLCore", .product(name: "AemiTestKit", package: "Aemi")],
             swiftSettings: strictSettings
         ),
         .target(
@@ -97,7 +97,7 @@ let package = Package(
                 "AemiTOML",
                 "AemiYAML",
                 .product(name: "AemiJSONCore", package: "AemiJSON"),
-                .product(name: "AemiTestKit", package: "aemi")
+                .product(name: "AemiTestKit", package: "Aemi")
             ],
             swiftSettings: strictSettings
         ),
@@ -108,7 +108,7 @@ let package = Package(
                 "AemiHMMMLCore",
                 "AemiTOML",
                 "AemiYAML",
-                .product(name: "AemiKernel", package: "aemi"),
+                .product(name: "AemiKernel", package: "Aemi"),
                 .product(name: "AemiJSONCore", package: "AemiJSON"),
                 .product(name: "OrderedCollections", package: "swift-collections")
             ],
@@ -125,16 +125,16 @@ let package = Package(
         ),
         .testTarget(
             name: "AemiTOMLTests",
-            dependencies: ["AemiTOML", "AemiHMMMLCore", .product(name: "AemiTestKit", package: "aemi")],
+            dependencies: ["AemiTOML", "AemiHMMMLCore", .product(name: "AemiTestKit", package: "Aemi")],
             swiftSettings: strictSettings
         ),
         .testTarget(
             name: "AemiHMMMLCoreTests",
             dependencies: [
                 "AemiHMMMLCore",
-                .product(name: "AemiKernel", package: "aemi"),
-                .product(name: "AemiText", package: "aemi"),
-                .product(name: "AemiTestKit", package: "aemi")
+                .product(name: "AemiKernel", package: "Aemi"),
+                .product(name: "AemiText", package: "Aemi"),
+                .product(name: "AemiTestKit", package: "Aemi")
             ],
             swiftSettings: strictSettings
         )
