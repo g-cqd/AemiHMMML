@@ -9,3 +9,5 @@ DerivedData/
 *.profdata
 .fixtures
 node_modules/
+
+.build
