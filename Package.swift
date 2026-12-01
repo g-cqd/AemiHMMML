@@ -18,7 +18,7 @@ let aemiDependency: Package.Dependency = .package(
 
 let aemiJSONDependency: Package.Dependency = .package(
     url: "https://github.com/g-cqd/AemiJSON.git",
-    revision: "b0a21e0f42ee2490931fa12fd0f8e2c78ed3e127"
+    revision: "1889f9e4697a39df43ef8c1ddaae66b60d008e02"
 )
 let collectionsDependency: Package.Dependency = .package(
     url: "https://github.com/apple/swift-collections.git",
