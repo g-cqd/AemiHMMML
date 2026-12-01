@@ -11,7 +11,7 @@ let package = Package(
     dependencies: [
         .package(path: "../.."),
         // SplitMix64 for the seeded inputs; the revision the root manifest pins.
-        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "3086356640a9d5128a5fb460058c84c8ef1e7530")
+        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "cc43d16f858ec46e56cebfdd16f782ba773577e6")
     ],
     targets: [
         .executableTarget(
