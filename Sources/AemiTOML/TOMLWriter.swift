@@ -21,7 +21,7 @@ public struct TOMLWriter: Sendable {
         var output = Output(depthLimit: limits.depth)
         var path: [String] = []
         try output.section(table, path: &path, depth: 0)
-        return output.bytes
+        return output.sink.finish()
     }
 
     /// As ``write(_:)``, as a string.
@@ -29,18 +29,18 @@ public struct TOMLWriter: Sendable {
         String(decoding: try write(table), as: UTF8.self)
     }
 
-    struct Output {
-        var bytes: [UInt8] = []
+    struct Output: ~Copyable {
+        var sink = ByteSink(capacity: 256)
         let depthLimit: Int
 
         /// Writes a table's body: its `key = value` lines, then its sections, under the header `path` names.
         mutating func section(_ table: TOMLTable, path: inout [String], depth: Int) throws(Diagnostic) {
             try check(depth)
             for (key, value) in table.entries where !Self.isSection(value) {
-                Self.key(key, into: &bytes)
-                bytes.append(contentsOf: " = ".utf8)
+                Self.key(key, into: &sink)
+                sink.append(" = " as StaticString)
                 try inline(value, depth: depth + 1)
-                bytes.append(0x0A)
+                sink.append(0x0A)
             }
             for (key, value) in table.entries where Self.isSection(value) {
                 path.append(key)
@@ -66,40 +66,43 @@ public struct TOMLWriter: Sendable {
             switch value {
                 case .table(let table):
                     guard !table.isEmpty else {
-                        bytes.append(contentsOf: "{}".utf8)
+                        sink.append("{}" as StaticString)
                         return
                     }
-                    bytes.append(contentsOf: "{ ".utf8)
+                    sink.append("{ " as StaticString)
                     for (position, (key, member)) in table.entries.enumerated() {
-                        if position > 0 { bytes.append(contentsOf: ", ".utf8) }
-                        Self.key(key, into: &bytes)
-                        bytes.append(contentsOf: " = ".utf8)
+                        if position > 0 { sink.append(", " as StaticString) }
+                        Self.key(key, into: &sink)
+                        sink.append(" = " as StaticString)
                         try inline(member, depth: depth + 1)
                     }
-                    bytes.append(contentsOf: " }".utf8)
+                    sink.append(" }" as StaticString)
                 case .array(let elements):
-                    bytes.append(0x5B)
+                    sink.append(0x5B)
                     for (position, element) in elements.enumerated() {
-                        if position > 0 { bytes.append(contentsOf: ", ".utf8) }
+                        if position > 0 { sink.append(", " as StaticString) }
                         try inline(element, depth: depth + 1)
                     }
-                    bytes.append(0x5D)
-                case .string(let text): Self.string(text, into: &bytes)
-                case .integer(let number): Self.integer(number, into: &bytes)
-                case .float(let number): Self.float(number, into: &bytes)
-                case .boolean(let flag): bytes.append(contentsOf: (flag ? "true" : "false").utf8)
-                case .dateTime(let moment): bytes.append(contentsOf: moment.description.utf8)
+                    sink.append(0x5D)
+                case .string(let text): Self.string(text, into: &sink)
+                case .integer(let number): Self.integer(number, into: &sink)
+                case .float(let number): Self.float(number, into: &sink)
+                case .boolean(let flag):
+                    if flag { sink.append(0x74, 0x72, 0x75, 0x65) } else { sink.append(0x66, 0x61, 0x6C, 0x73, 0x65) }
+                case .dateTime(let moment):
+                    var d = moment.description
+                    d.withUTF8 { unsafe sink.append($0) }
             }
         }
 
         private mutating func header(_ path: [String], array: Bool) {
-            if !bytes.isEmpty { bytes.append(0x0A) }
-            bytes.append(contentsOf: (array ? "[[" : "[").utf8)
+            if !sink.isEmpty { sink.append(0x0A) }
+            if array { sink.append(0x5B, 0x5B) } else { sink.append(0x5B) }
             for (position, component) in path.enumerated() {
-                if position > 0 { bytes.append(0x2E) }
-                Self.key(component, into: &bytes)
+                if position > 0 { sink.append(0x2E) }
+                Self.key(component, into: &sink)
             }
-            bytes.append(contentsOf: (array ? "]]\n" : "]\n").utf8)
+            if array { sink.append("]]\n" as StaticString) } else { sink.append(0x5D, 0x0A) }
         }
 
         private func check(_ depth: Int) throws(Diagnostic) {
