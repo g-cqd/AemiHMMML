@@ -13,12 +13,12 @@ let strictSettings: [SwiftSetting] = [
 
 let aemiDependency: Package.Dependency = .package(
     url: "https://github.com/g-cqd/Aemi.git",
-    revision: "c9d567f6784b644631f69ca8625b137dadc64e9d"
+    revision: "71cf7b516a0329198330863e9cf958996f2e9d3a"
 )
 
 let aemiJSONDependency: Package.Dependency = .package(
     url: "https://github.com/g-cqd/AemiJSON.git",
-    revision: "9eb6718cca61363d93ecbaf577b1b349dfd68c59"
+    revision: "a54d6a92adf937920189c80fd382e63b4ca5ece6"
 )
 let collectionsDependency: Package.Dependency = .package(
     url: "https://github.com/apple/swift-collections.git",
