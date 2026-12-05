@@ -91,6 +91,7 @@
         "linux-debug",
         "linux-release",
         "linux-address",
+        "linux-thread",
         "macos-debug",
         "mutation",
         "toml-differential",

@@ -3,6 +3,9 @@
 //
 //   clang++ -std=c++17 -O2 -I/opt/homebrew/include Benchmarks/References/toml_tagged.cpp -o /tmp/tomlpp-decoder
 
+// Pin toml++ to TOML 1.0 even when Homebrew ships toml++ 3.5+ (which defaults to TOML 1.1 features
+// like optional seconds in datetimes and multi-line inline tables).
+#define TOML_ENABLE_UNRELEASED_FEATURES 0
 #include <toml++/toml.hpp>
 
 #include <cmath>
