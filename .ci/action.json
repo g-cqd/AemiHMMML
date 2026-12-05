@@ -24,12 +24,15 @@
         "untyped-throws",
         "wall-clock"
       ]
+    },
+    "hygiene": {
+      "adr": true
     }
   },
   "commands": [
     {
       "id": "suites",
-      "title": "Fixtures · Conformance Suites & Corpus",
+      "title": "Fixtures \u00b7 Conformance Suites & Corpus",
       "git": [
         {
           "git": "https://github.com/toml-lang/toml-test",
@@ -100,43 +103,43 @@
     },
     {
       "id": "toml-test",
-      "title": "Conformance · toml-test Runner",
+      "title": "Conformance \u00b7 toml-test Runner",
       "run": "command -v go > /dev/null || brew install --quiet go; T=\"$PWD/.build/toml-test\" && (cd .build/fixtures/toml-test && go build -o \"$T\" ./cmd/toml-test) && swift build -c release --package-path Tools/TOMLTestAdapter --scratch-path .build/toml-test-adapter && A=\"$(swift build -c release --package-path Tools/TOMLTestAdapter --scratch-path .build/toml-test-adapter --show-bin-path)/toml-test-adapter\" && for v in 1.0 1.1; do \"$T\" test -toml \"$v\" -decoder \"$A decode $v\" -encoder \"$A encode\" -color never || exit 1; done",
       "after": "macos-debug"
     },
     {
       "id": "editorconfig-test",
-      "title": "Conformance · editorconfig-core-test",
+      "title": "Conformance \u00b7 editorconfig-core-test",
       "run": "swift build -c release --package-path Tools/EditorConfigAdapter --scratch-path .build/editorconfig-adapter && A=\"$(swift build -c release --package-path Tools/EditorConfigAdapter --scratch-path .build/editorconfig-adapter --show-bin-path)/editorconfig\" && cmake -S .build/fixtures/editorconfig-core-test -B .build/editorconfig-core-test -DEDITORCONFIG_CMD=\"$A\" > /dev/null && ctest --test-dir .build/editorconfig-core-test --output-on-failure -j 4",
       "after": "macos-debug"
     },
     {
       "id": "properties-differential",
-      "title": "Conformance · Java Properties against OpenJDK",
+      "title": "Conformance \u00b7 Java Properties against OpenJDK",
       "run": "swift build -c release --package-path Tools/ConfigLinesAdapter --scratch-path .build/config-lines-adapter && \"$(swift build -c release --package-path Tools/ConfigLinesAdapter --scratch-path .build/config-lines-adapter --show-bin-path)/config-lines-adapter\" differential properties --inputs 100000",
       "after": "macos-debug"
     },
     {
       "id": "gitconfig-differential",
-      "title": "Conformance · git config against git",
+      "title": "Conformance \u00b7 git config against git",
       "run": "git --version && swift build -c release --package-path Tools/ConfigLinesAdapter --scratch-path .build/config-lines-adapter && \"$(swift build -c release --package-path Tools/ConfigLinesAdapter --scratch-path .build/config-lines-adapter --show-bin-path)/config-lines-adapter\" differential gitconfig --inputs 10000",
       "after": "macos-debug"
     },
     {
       "id": "ini-differential",
-      "title": "Conformance · INI against Python's configparser",
+      "title": "Conformance \u00b7 INI against Python's configparser",
       "run": "python3 --version && swift build -c release --package-path Tools/ConfigLinesAdapter --scratch-path .build/config-lines-adapter && \"$(swift build -c release --package-path Tools/ConfigLinesAdapter --scratch-path .build/config-lines-adapter --show-bin-path)/config-lines-adapter\" differential ini --inputs 100000",
       "after": "macos-debug"
     },
     {
       "id": "kdl-differential",
-      "title": "Conformance · KDL against @bgotink/kdl",
+      "title": "Conformance \u00b7 KDL against @bgotink/kdl",
       "run": "node --version && npm ci --silent --prefix Tools/KDLAdapter/Oracle && swift build -c release --package-path Tools/KDLAdapter --scratch-path .build/kdl-adapter && \"$(swift build -c release --package-path Tools/KDLAdapter --scratch-path .build/kdl-adapter --show-bin-path)/kdl-adapter\" differential --inputs 100000 .build/fixtures/kdl/tests/test_cases/input",
       "after": "macos-debug"
     },
     {
       "id": "toml-differential",
-      "title": "Verification · toml++ Differential",
+      "title": "Verification \u00b7 toml++ Differential",
       "run": "(brew list tomlplusplus > /dev/null 2>&1 || brew install --quiet tomlplusplus) && clang++ -std=c++17 -O2 -w -I\"$(brew --prefix)/include\" Benchmarks/References/toml_tagged.cpp -o .build/tomlpp-decoder && swift test --package-path Tools/TOMLTestAdapter --scratch-path .build/toml-test-adapter-tests && swift build -c release --package-path Tools/TOMLTestAdapter --scratch-path .build/toml-test-adapter && A=\"$(swift build -c release --package-path Tools/TOMLTestAdapter --scratch-path .build/toml-test-adapter --show-bin-path)/toml-test-adapter\" && \"$A\" differential .build/tomlpp-decoder --mutations 10 --known Tools/TOMLTestAdapter/Differential/known.txt .build/fixtures/toml-test/tests .build/fixtures/corpus Tools/TOMLTestAdapter/Differential/inputs",
       "os": "macOS",
       "cadence": [
@@ -146,7 +149,7 @@
     },
     {
       "id": "benchmarks",
-      "title": "Performance · Benchmarks against the Commit Before",
+      "title": "Performance \u00b7 Benchmarks against the Commit Before",
       "os": "macOS",
       "cadence": [
         "push",
@@ -169,7 +172,7 @@
     },
     {
       "id": "tla-models",
-      "title": "Verification · TLA+ Models",
+      "title": "Verification \u00b7 TLA+ Models",
       "tla": {
         "models": "docs/formal"
       },
@@ -177,7 +180,7 @@
     },
     {
       "id": "fuzz",
-      "title": "Verification · libFuzzer (YAML, TOML, EditorConfig, KDL)",
+      "title": "Verification \u00b7 libFuzzer (YAML, TOML, EditorConfig, KDL)",
       "run": ".ci/swift-ci run suites && swift build -c release --package-path Tools/Fuzz --scratch-path .build/fuzz -Xswiftc -sanitize=fuzzer,address -Xswiftc -parse-as-library && mkdir -p .build/fuzz-corpus/yaml .build/fuzz-corpus/toml && find .build/fixtures/yaml-test-suite .build/fixtures/corpus -type f \\( -name '*.yaml' -o -name '*.yml' \\) -size -32k -exec cp --backup=numbered -t .build/fuzz-corpus/yaml {} + && find .build/fixtures/toml-test/tests .build/fixtures/corpus -type f -name '*.toml' -size -32k -exec cp --backup=numbered -t .build/fuzz-corpus/toml {} + && .build/fuzz/release/FuzzYAML -max_total_time=900 -timeout=5 -rss_limit_mb=2048 -max_len=8192 .build/fuzz-corpus/yaml && .build/fuzz/release/FuzzTOML -max_total_time=900 -timeout=5 -rss_limit_mb=2048 -max_len=8192 .build/fuzz-corpus/toml && mkdir -p .build/fuzz-corpus/editorconfig && cp .build/fixtures/editorconfig-core-test/*/*.in .build/fuzz-corpus/editorconfig/ && .build/fuzz/release/FuzzEditorConfig -max_total_time=300 -timeout=5 -rss_limit_mb=2048 -max_len=4096 .build/fuzz-corpus/editorconfig && mkdir -p .build/fuzz-corpus/kdl && cp .build/fixtures/kdl/tests/test_cases/input/*.kdl .build/fuzz-corpus/kdl/ && .build/fuzz/release/FuzzKDL -max_total_time=600 -timeout=5 -rss_limit_mb=2048 -max_len=4096 .build/fuzz-corpus/kdl",
       "os": "linux",
       "cadence": [
@@ -187,7 +190,7 @@
     },
     {
       "id": "mutation",
-      "title": "Verification · Mutation (litmus)",
+      "title": "Verification \u00b7 Mutation (litmus)",
       "os": "macOS",
       "cadence": [
         "nightly",
