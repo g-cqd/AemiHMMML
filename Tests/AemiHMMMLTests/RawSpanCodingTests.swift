@@ -1,4 +1,5 @@
 import AemiHMMML
+import AemiHMMMLCore
 import Testing
 
 @Suite("AemiHMMML RawSpan coding")
@@ -20,7 +21,7 @@ struct HMMMLRawSpanCodingTests {
 
         let bad = Array("host = \"unterminated\n".utf8)
         _ = bad.withUnsafeBytes { raw in
-            #expect(throws: (any Error).self) {
+            #expect(throws: Diagnostic.self) {
                 _ = try unsafe TOMLDecoder().decode(ServiceConfig.self, from: RawSpan(_unsafeBytes: raw))
             }
         }
@@ -37,7 +38,7 @@ struct HMMMLRawSpanCodingTests {
 
         let bad = Array("items: [1, 2\n".utf8)
         _ = bad.withUnsafeBytes { raw in
-            #expect(throws: (any Error).self) {
+            #expect(throws: Diagnostic.self) {
                 _ = try unsafe YAMLDecoder().decode([String: [Int]].self, from: RawSpan(_unsafeBytes: raw))
             }
         }

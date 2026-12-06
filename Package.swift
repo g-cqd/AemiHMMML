@@ -118,6 +118,7 @@ let package = Package(
             name: "AemiHMMMLTests",
             dependencies: [
                 "AemiHMMML",
+                "AemiHMMMLCore",
                 .product(name: "AemiJSONCore", package: "AemiJSON"),
                 .product(name: "OrderedCollections", package: "swift-collections")
             ],
