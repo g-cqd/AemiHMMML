@@ -140,7 +140,7 @@
     {
       "id": "toml-differential",
       "title": "Verification \u00b7 toml++ Differential",
-      "run": "(brew list tomlplusplus > /dev/null 2>&1 || brew install --quiet tomlplusplus) && clang++ -std=c++17 -O2 -w -I\"$(brew --prefix)/include\" Benchmarks/References/toml_tagged.cpp -o .build/tomlpp-decoder && swift test --package-path Tools/TOMLTestAdapter --scratch-path .build/toml-test-adapter-tests && swift build -c release --package-path Tools/TOMLTestAdapter --scratch-path .build/toml-test-adapter && A=\"$(swift build -c release --package-path Tools/TOMLTestAdapter --scratch-path .build/toml-test-adapter --show-bin-path)/toml-test-adapter\" && \"$A\" differential .build/tomlpp-decoder --mutations 10 --known Tools/TOMLTestAdapter/Differential/known.txt .build/fixtures/toml-test/tests .build/fixtures/corpus Tools/TOMLTestAdapter/Differential/inputs",
+      "run": "mkdir -p .build/tomlpp-3.4.0/toml++ && curl -fsSL https://raw.githubusercontent.com/marzer/tomlplusplus/v3.4.0/toml.hpp -o .build/tomlpp-3.4.0/toml++/toml.hpp && printf '%s  %s\n' '6b5172ad4dd6519aec67b919181fa7a38a2234131e5b2afa232dfe444819783e' '.build/tomlpp-3.4.0/toml++/toml.hpp' | shasum -a 256 -c - && clang++ -std=c++17 -O2 -I.build/tomlpp-3.4.0 Benchmarks/References/toml_tagged.cpp -o /tmp/tomlpp-decoder && swift test --package-path Tools/TOMLTestAdapter && swift run --package-path Tools/TOMLTestAdapter -c release toml-test-adapter differential --against /tmp/tomlpp-decoder --mutations 10 --known Tools/TOMLTestAdapter/Differential/known.txt .build/fixtures/toml-test/tests .build/fixtures/corpus Tools/TOMLTestAdapter/Differential/inputs",
       "os": "macOS",
       "cadence": [
         "nightly",
