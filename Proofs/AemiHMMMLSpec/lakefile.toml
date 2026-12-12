@@ -1,0 +1,5 @@
+name = "AemiHMMMLSpec"
+defaultTargets = ["AemiHMMMLSpec"]
+
+[[lean_lib]]
+name = "AemiHMMMLSpec"

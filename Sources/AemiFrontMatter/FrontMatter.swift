@@ -1,3 +1,5 @@
+internal import Contracts
+
 /// A head at the start of a text (ADR-0009, ADR-0015): `---` YAML, `+++` TOML, or a leading JSON object, located by one set of
 /// rules. Every range is in bytes of the text it was found in.
 public struct FrontMatter: Sendable, Hashable {
@@ -27,6 +29,41 @@ public struct FrontMatter: Sendable, Hashable {
         self.range = range
         self.content = content
         self.isClosed = isClosed
+    }
+
+    /// Returns `true` iff a front-matter content span lies within its outer head range.
+    @Proof(.realizes, .smt2("isContentWithinHead"))
+    @Spec(
+        requires: ["rangeStart >= 0", "rangeEnd >= rangeStart", "contentStart >= 0", "contentEnd >= contentStart"],
+        ensures: ["implies(result, contentStart >= rangeStart && contentEnd <= rangeEnd)"]
+    )
+    public static func isContentWithinHead(
+        rangeStart: Int,
+        rangeEnd: Int,
+        contentStart: Int,
+        contentEnd: Int
+    ) -> Bool {
+        contentStart >= rangeStart && contentEnd <= rangeEnd
+    }
+
+    /// Computes remaining document body byte length after a front-matter head without underflow.
+    @Proof(.realizes, .smt2("remainingBodyBytes"))
+    @Spec(
+        requires: ["bodyStart >= 0", "totalBytes >= bodyStart"],
+        ensures: ["result >= 0", "result <= totalBytes", "bodyStart + result == totalBytes"]
+    )
+    public static func remainingBodyBytes(bodyStart: Int, totalBytes: Int) -> Int {
+        totalBytes - bodyStart
+    }
+
+    /// Checks whether a 3-byte opening fence (`---` or `+++`) fits at `offset` within `totalBytes`.
+    @Proof(.realizes, .smt2("canFitFence"))
+    @Spec(
+        requires: ["offset >= 0", "totalBytes >= 0", "offset <= 1000000000"],
+        ensures: ["implies(result, offset + 3 <= totalBytes)", "implies(offset + 3 > totalBytes, !result)"]
+    )
+    public static func canFitFence(offset: Int, totalBytes: Int) -> Bool {
+        offset + 3 <= totalBytes
     }
 }
 

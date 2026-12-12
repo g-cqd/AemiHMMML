@@ -1,0 +1,14 @@
+{
+  "proofs": {
+    "smt2": {
+      "paths": ["Proofs/smt"],
+      "solver": "aemiformal",
+      "verify": true
+    },
+    "require": [
+      "smt2:canFitFence",
+      "smt2:isContentWithinHead",
+      "smt2:remainingBodyBytes"
+    ]
+  }
+}

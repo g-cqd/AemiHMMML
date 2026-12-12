@@ -1,0 +1,55 @@
+{
+  "allowedAxioms" : [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "citations" : [
+    {
+      "codeFingerprint" : "91d84ad9c8e7d982dcb7d6bf290597f4480fe5a9b81ffeef25cb4bc1670d6fdc",
+      "declaration" : "FrontMatter.isContentWithinHead(rangeStart:rangeEnd:contentStart:contentEnd:)",
+      "line" : 35,
+      "path" : "Sources/AemiFrontMatter/FrontMatter.swift",
+      "reference" : "smt2:isContentWithinHead",
+      "role" : "realizes",
+      "statementFingerprint" : "db95f4af48b5bbe5d8ca16de9d3efd81f429a9f55625ee5ce8b2a001c170fb80"
+    },
+    {
+      "codeFingerprint" : "6ed8016f06bf79cbf9039644752930dbdaf1293117e251d9be0d41d64000ab84",
+      "declaration" : "FrontMatter.remainingBodyBytes(bodyStart:totalBytes:)",
+      "line" : 50,
+      "path" : "Sources/AemiFrontMatter/FrontMatter.swift",
+      "reference" : "smt2:remainingBodyBytes",
+      "role" : "realizes",
+      "statementFingerprint" : "66b1e412610b7a12247bfb45386b78e5b726d1d2943be8a15475f148ecab78af"
+    },
+    {
+      "codeFingerprint" : "6fc02b47f72bdaf2016cf586487cc2da295f63dfee9b85b5e6f009a2f496aeb9",
+      "declaration" : "FrontMatter.canFitFence(offset:totalBytes:)",
+      "line" : 60,
+      "path" : "Sources/AemiFrontMatter/FrontMatter.swift",
+      "reference" : "smt2:canFitFence",
+      "role" : "realizes",
+      "statementFingerprint" : "4ae6b75570e51d21d4f12f563df4e2c6a47dd979c29f1c040b1fc67dcb4ba078"
+    }
+  ],
+  "findings" : [],
+  "provers" : [
+    {
+      "mode" : "solver",
+      "prover" : "smt2",
+      "solverChecksPassed" : 3,
+      "statementsChecked" : 11,
+      "toolchain" : "aemiformal"
+    }
+  ],
+  "schemaVersion" : 1,
+  "status" : "verified",
+  "tcbAssumptions" : [
+    "Swift compiler (swiftc) and target platform semantics",
+    "SwiftSyntax source parser and AST token fingerprinting",
+    "smt2 SMT solver (aemiformal)"
+  ],
+  "tool" : "fcheck",
+  "version" : "0.11.0"
+}

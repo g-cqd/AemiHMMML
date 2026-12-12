@@ -24,6 +24,10 @@ let collectionsDependency: Package.Dependency = .package(
     url: "https://github.com/apple/swift-collections.git",
     "1.7.1" ..< "1.8.0"
 )
+let contractsDependency: Package.Dependency = .package(
+    url: "https://github.com/g-cqd/Contracts.git",
+    from: "0.1.0"
+)
 
 let package = Package(
     name: "AemiHMMML",
@@ -37,7 +41,7 @@ let package = Package(
         .library(name: "AemiKDL", targets: ["AemiKDL"]),
         .library(name: "AemiHMMML", targets: ["AemiHMMML"])
     ],
-    dependencies: [aemiDependency, aemiJSONDependency, collectionsDependency],
+    dependencies: [aemiDependency, aemiJSONDependency, collectionsDependency, contractsDependency],
     targets: [
         .target(name: "AemiConfigLines", swiftSettings: strictSettings),
         .testTarget(name: "AemiConfigLinesTests", dependencies: ["AemiConfigLines"], swiftSettings: strictSettings),
@@ -82,6 +86,7 @@ let package = Package(
         .target(
             name: "AemiFrontMatter",
             dependencies: [
+                .product(name: "Contracts", package: "Contracts"),
                 "AemiHMMMLCore",
                 "AemiTOML",
                 "AemiYAML",
