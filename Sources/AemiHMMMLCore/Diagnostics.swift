@@ -1,3 +1,5 @@
+internal import Contracts
+
 /// The violations one parse met, under one ``ErrorPolicy``, and bounded (ADR-0004): an input that breaks the grammar on every line cannot make
 /// the list grow without end. Past ``capacity`` violations are counted, not kept.
 public struct Diagnostics: Sendable, Hashable {
@@ -9,14 +11,36 @@ public struct Diagnostics: Sendable, Hashable {
 
     public init(policy: ErrorPolicy, capacity: Int = MarkupLimits.default.diagnostics) {
         self.policy = policy
-        self.capacity = max(0, capacity)
+        self.capacity = MarkupLimits.clampNonNegative(capacity)
+    }
+
+    /// Whether another diagnostic can be stored without exceeding `capacity`.
+    @Proof(.realizes, .smt2("canRecordDiagnostic"))
+    @Spec(
+        requires: ["recordedCount >= 0", "capacity >= 0"],
+        ensures: ["implies(result, recordedCount < capacity)"]
+    )
+    public static func canRecordDiagnostic(recordedCount: Int, capacity: Int) -> Bool {
+        recordedCount < capacity
+    }
+
+    /// Total number of violations seen (recorded plus dropped) without overflow.
+    @Proof(.realizes, .smt2("totalViolations"))
+    @Spec(
+        requires: [
+            "recordedCount >= 0 && recordedCount <= 1_000_000_000", "droppedCount >= 0 && droppedCount <= 1_000_000_000"
+        ],
+        ensures: ["result >= recordedCount", "result >= droppedCount", "result == recordedCount + droppedCount"]
+    )
+    public static func totalViolations(recordedCount: Int, droppedCount: Int) -> Int {
+        recordedCount + droppedCount
     }
 
     /// Whether the parse met no violation at all.
     public var isEmpty: Bool { recorded.isEmpty && dropped == 0 }
 
     /// Every violation met, kept or not.
-    public var count: Int { recorded.count + dropped }
+    public var count: Int { Self.totalViolations(recordedCount: recorded.count, droppedCount: dropped) }
 
     /// Under ``ErrorPolicy/strict``, throws `diagnostic`. Under ``ErrorPolicy/recovering``, records it (or counts it once ``capacity`` is
     /// reached) and returns, so the parser resumes.
@@ -24,7 +48,7 @@ public struct Diagnostics: Sendable, Hashable {
     /// diagnostics of a part read on its own (a front matter's head) joining those of the whole.
     public mutating func merge(_ other: Self) {
         for diagnostic in other.recorded {
-            if recorded.count < capacity {
+            if Self.canRecordDiagnostic(recordedCount: recorded.count, capacity: capacity) {
                 recorded.append(diagnostic)
             } else {
                 dropped += 1
@@ -35,7 +59,7 @@ public struct Diagnostics: Sendable, Hashable {
 
     public mutating func report(_ diagnostic: Diagnostic) throws(Diagnostic) {
         guard policy == .recovering else { throw diagnostic }
-        if recorded.count < capacity {
+        if Self.canRecordDiagnostic(recordedCount: recorded.count, capacity: capacity) {
             recorded.append(diagnostic)
         } else {
             dropped += 1

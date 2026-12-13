@@ -162,7 +162,13 @@ struct YAMLComposer {
                 "more aliases than the limit of \(options.limits.aliases)"
             )
         }
-        guard min(expansion + nodes[Int(target)].size, Int.max / 2) <= options.limits.aliasExpansion else {
+        guard
+            MarkupLimits.isWithinAliasExpansion(
+                current: expansion,
+                addition: min(nodes[Int(target)].size, Int.max / 2 - expansion),
+                limit: options.limits.aliasExpansion
+            )
+        else {
             return Diagnostic(
                 .limitExceeded,
                 at: event.range,

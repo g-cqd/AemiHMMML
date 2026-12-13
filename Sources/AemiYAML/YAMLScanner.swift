@@ -199,7 +199,8 @@ struct YAMLScanner {
     }
 
     func checkDepth(at offset: Int) throws(Diagnostic) {
-        guard indents.count + flowLevel <= limits.depth else {
+        guard MarkupLimits.isWithinNestingDepth(blockDepth: indents.count, flowDepth: flowLevel, limit: limits.depth)
+        else {
             throw error(.limitExceeded, at: offset, "nesting deeper than the depth limit of \(limits.depth)")
         }
     }

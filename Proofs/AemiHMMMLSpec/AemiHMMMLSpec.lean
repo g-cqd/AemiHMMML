@@ -59,4 +59,112 @@ theorem canFitFence_spec (offset : Int64) (totalBytes : Int64) :
   unfold canFitFence_pre canFitFence_post canFitFence
   bv_decide
 
+/-- Precondition of `Diagnostics.canRecordDiagnostic(recordedCount:capacity:)`. -/
+def canRecordDiagnostic_pre (recordedCount : Int64) (capacity : Int64) : Prop :=
+  (recordedCount ≥ 0) ∧ (capacity ≥ 0)
+
+/-- Postcondition of `Diagnostics.canRecordDiagnostic(recordedCount:capacity:)`. -/
+def canRecordDiagnostic_post (recordedCount : Int64) (capacity : Int64) (result : Bool) : Prop :=
+  ((result = true) → (recordedCount < capacity))
+
+/-- Executable Lean 4 model lifted from `Diagnostics.canRecordDiagnostic(recordedCount:capacity:)`. -/
+def canRecordDiagnostic (recordedCount : Int64) (capacity : Int64) : Bool :=
+  (decide (recordedCount < capacity))
+
+/-- Kernel-checked functional specification theorem for `Diagnostics.canRecordDiagnostic(recordedCount:capacity:)`. -/
+theorem canRecordDiagnostic_spec (recordedCount : Int64) (capacity : Int64) :
+    canRecordDiagnostic_pre recordedCount capacity → canRecordDiagnostic_post recordedCount capacity (canRecordDiagnostic recordedCount capacity) := by
+  unfold canRecordDiagnostic_pre canRecordDiagnostic_post canRecordDiagnostic
+  bv_decide
+
+/-- Precondition of `Diagnostics.totalViolations(recordedCount:droppedCount:)`. -/
+def totalViolations_pre (recordedCount : Int64) (droppedCount : Int64) : Prop :=
+  ((recordedCount ≥ 0) ∧ (recordedCount ≤ 1_000_000_000)) ∧ ((droppedCount ≥ 0) ∧ (droppedCount ≤ 1_000_000_000))
+
+/-- Postcondition of `Diagnostics.totalViolations(recordedCount:droppedCount:)`. -/
+def totalViolations_post (recordedCount : Int64) (droppedCount : Int64) (result : Int64) : Prop :=
+  (result ≥ recordedCount) ∧ (result ≥ droppedCount) ∧ (result = (recordedCount + droppedCount))
+
+/-- Executable Lean 4 model lifted from `Diagnostics.totalViolations(recordedCount:droppedCount:)`. -/
+def totalViolations (recordedCount : Int64) (droppedCount : Int64) : Int64 :=
+  (recordedCount + droppedCount)
+
+/-- Kernel-checked functional specification theorem for `Diagnostics.totalViolations(recordedCount:droppedCount:)`. -/
+theorem totalViolations_spec (recordedCount : Int64) (droppedCount : Int64) :
+    totalViolations_pre recordedCount droppedCount → totalViolations_post recordedCount droppedCount (totalViolations recordedCount droppedCount) := by
+  unfold totalViolations_pre totalViolations_post totalViolations
+  bv_decide
+
+/-- Precondition of `MarkupLimits.clampBytes(_:to:)`. -/
+def clampBytes_pre (value : Int64) (ceiling : Int64) : Prop :=
+  (ceiling ≥ 0)
+
+/-- Postcondition of `MarkupLimits.clampBytes(_:to:)`. -/
+def clampBytes_post (value : Int64) (ceiling : Int64) (result : Int64) : Prop :=
+  (result ≥ 0) ∧ (result ≤ ceiling)
+
+/-- Executable Lean 4 model lifted from `MarkupLimits.clampBytes(_:to:)`. -/
+def clampBytes (value : Int64) (ceiling : Int64) : Int64 :=
+  if (value < 0) then 0 else if (value > ceiling) then ceiling else value
+
+/-- Kernel-checked functional specification theorem for `MarkupLimits.clampBytes(_:to:)`. -/
+theorem clampBytes_spec (value : Int64) (ceiling : Int64) :
+    clampBytes_pre value ceiling → clampBytes_post value ceiling (clampBytes value ceiling) := by
+  unfold clampBytes_pre clampBytes_post clampBytes
+  bv_decide
+
+/-- Precondition of `MarkupLimits.clampNonNegative(_:)`. -/
+def clampNonNegative_pre (value : Int64) : Prop :=
+  True
+
+/-- Postcondition of `MarkupLimits.clampNonNegative(_:)`. -/
+def clampNonNegative_post (value : Int64) (result : Int64) : Prop :=
+  (result ≥ 0)
+
+/-- Executable Lean 4 model lifted from `MarkupLimits.clampNonNegative(_:)`. -/
+def clampNonNegative (value : Int64) : Int64 :=
+  (if (value < 0) then 0 else value)
+
+/-- Kernel-checked functional specification theorem for `MarkupLimits.clampNonNegative(_:)`. -/
+theorem clampNonNegative_spec (value : Int64) :
+    clampNonNegative_pre value → clampNonNegative_post value (clampNonNegative value) := by
+  unfold clampNonNegative_pre clampNonNegative_post clampNonNegative
+  bv_decide
+
+/-- Precondition of `MarkupLimits.isWithinAliasExpansion(current:addition:limit:)`. -/
+def isWithinAliasExpansion_pre (current : Int64) (addition : Int64) (limit : Int64) : Prop :=
+  (current ≥ 0) ∧ (current ≤ 1_000_000_000) ∧ (addition ≥ 0) ∧ (addition ≤ 1_000_000_000) ∧ (limit ≥ 0)
+
+/-- Postcondition of `MarkupLimits.isWithinAliasExpansion(current:addition:limit:)`. -/
+def isWithinAliasExpansion_post (current : Int64) (addition : Int64) (limit : Int64) (result : Bool) : Prop :=
+  ((result = true) → ((current + addition) ≤ limit))
+
+/-- Executable Lean 4 model lifted from `MarkupLimits.isWithinAliasExpansion(current:addition:limit:)`. -/
+def isWithinAliasExpansion (current : Int64) (addition : Int64) (limit : Int64) : Bool :=
+  (decide ((current + addition) ≤ limit))
+
+/-- Kernel-checked functional specification theorem for `MarkupLimits.isWithinAliasExpansion(current:addition:limit:)`. -/
+theorem isWithinAliasExpansion_spec (current : Int64) (addition : Int64) (limit : Int64) :
+    isWithinAliasExpansion_pre current addition limit → isWithinAliasExpansion_post current addition limit (isWithinAliasExpansion current addition limit) := by
+  unfold isWithinAliasExpansion_pre isWithinAliasExpansion_post isWithinAliasExpansion
+  bv_decide
+
+/-- Precondition of `MarkupLimits.isWithinNestingDepth(blockDepth:flowDepth:limit:)`. -/
+def isWithinNestingDepth_pre (blockDepth : Int64) (flowDepth : Int64) (limit : Int64) : Prop :=
+  ((blockDepth ≥ 0) ∧ (blockDepth ≤ 1_000_000)) ∧ ((flowDepth ≥ 0) ∧ (flowDepth ≤ 1_000_000)) ∧ (limit ≥ 0)
+
+/-- Postcondition of `MarkupLimits.isWithinNestingDepth(blockDepth:flowDepth:limit:)`. -/
+def isWithinNestingDepth_post (blockDepth : Int64) (flowDepth : Int64) (limit : Int64) (result : Bool) : Prop :=
+  ((result = true) → ((blockDepth + flowDepth) ≤ limit))
+
+/-- Executable Lean 4 model lifted from `MarkupLimits.isWithinNestingDepth(blockDepth:flowDepth:limit:)`. -/
+def isWithinNestingDepth (blockDepth : Int64) (flowDepth : Int64) (limit : Int64) : Bool :=
+  (decide ((blockDepth + flowDepth) ≤ limit))
+
+/-- Kernel-checked functional specification theorem for `MarkupLimits.isWithinNestingDepth(blockDepth:flowDepth:limit:)`. -/
+theorem isWithinNestingDepth_spec (blockDepth : Int64) (flowDepth : Int64) (limit : Int64) :
+    isWithinNestingDepth_pre blockDepth flowDepth limit → isWithinNestingDepth_post blockDepth flowDepth limit (isWithinNestingDepth blockDepth flowDepth limit) := by
+  unfold isWithinNestingDepth_pre isWithinNestingDepth_post isWithinNestingDepth
+  bv_decide
+
 end AemiHMMMLSpec

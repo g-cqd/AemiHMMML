@@ -7,8 +7,14 @@
     },
     "require": [
       "smt2:canFitFence",
+      "smt2:canRecordDiagnostic",
+      "smt2:clampBytes",
+      "smt2:clampNonNegative",
       "smt2:isContentWithinHead",
-      "smt2:remainingBodyBytes"
+      "smt2:isWithinAliasExpansion",
+      "smt2:isWithinNestingDepth",
+      "smt2:remainingBodyBytes",
+      "smt2:totalViolations"
     ]
   }
 }

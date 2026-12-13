@@ -1,4 +1,5 @@
 internal import AemiKernel
+internal import Contracts
 
 /// Every figure an input could make large, with a safe default (ADR-0004). A parse that would pass one stops with
 /// ``Diagnostic/Code/limitExceeded``, naming the limit, never with a document silently cut short.
@@ -11,7 +12,7 @@ public struct MarkupLimits: Sendable, Hashable {
 
     /// Source bytes; clamped to ``addressableBytes``.
     public var documentBytes: Int {
-        didSet { documentBytes = Self.clamp(documentBytes, to: Self.addressableBytes) }
+        didSet { documentBytes = Self.clampBytes(documentBytes, to: Self.addressableBytes) }
     }
     /// Nested collections. The parsers and the walks over a document keep explicit stacks, so the limit protects what consumers do with
     /// a tree, not the parser's stack. One thing it does bound: freeing an owned tree (`TOMLTree`, AemiJSON's `JSONValue`) nested this
@@ -43,14 +44,14 @@ public struct MarkupLimits: Sendable, Hashable {
         implicitKeyLength: Int = 1024,
         diagnostics: Int = 100
     ) {
-        self.documentBytes = Self.clamp(documentBytes, to: Self.addressableBytes)
-        self.depth = max(0, depth)
-        self.scalarBytes = max(0, scalarBytes)
-        self.aliases = max(0, aliases)
-        self.aliasExpansion = max(0, aliasExpansion)
-        self.documents = max(0, documents)
-        self.implicitKeyLength = max(0, implicitKeyLength)
-        self.diagnostics = max(0, diagnostics)
+        self.documentBytes = Self.clampBytes(documentBytes, to: Self.addressableBytes)
+        self.depth = Self.clampNonNegative(depth)
+        self.scalarBytes = Self.clampNonNegative(scalarBytes)
+        self.aliases = Self.clampNonNegative(aliases)
+        self.aliasExpansion = Self.clampNonNegative(aliasExpansion)
+        self.documents = Self.clampNonNegative(documents)
+        self.implicitKeyLength = Self.clampNonNegative(implicitKeyLength)
+        self.diagnostics = Self.clampNonNegative(diagnostics)
     }
 
     /// For sources nobody vouches for: smaller than ``default`` in every figure but the spec's own (``implicitKeyLength``).
@@ -67,5 +68,46 @@ public struct MarkupLimits: Sendable, Hashable {
     /// For configuration files, front matter and manifests, which are seldom larger than a few hundred kilobytes.
     public static let `default` = Self()
 
-    private static func clamp(_ value: Int, to ceiling: Int) -> Int { min(max(0, value), ceiling) }
+    /// Clamps a byte count into `0 ... ceiling` without underflow or overflow.
+    @Proof(.realizes, .smt2("clampBytes"))
+    @Spec(
+        requires: ["ceiling >= 0"],
+        ensures: ["result >= 0", "result <= ceiling"]
+    )
+    public static func clampBytes(_ value: Int, to ceiling: Int) -> Int {
+        if value < 0 { return 0 }
+        if value > ceiling { return ceiling }
+        return value
+    }
+
+    /// Clamps a limit value to be non-negative.
+    @Proof(.realizes, .smt2("clampNonNegative"))
+    @Spec(ensures: ["result >= 0"])
+    public static func clampNonNegative(_ value: Int) -> Int {
+        value < 0 ? 0 : value
+    }
+
+    /// Checks whether expanding `addition` alias nodes on top of `current` stays within `limit` without overflow (billion-laughs defense).
+    @Proof(.realizes, .smt2("isWithinAliasExpansion"))
+    @Spec(
+        requires: [
+            "current >= 0", "current <= 1_000_000_000", "addition >= 0", "addition <= 1_000_000_000", "limit >= 0"
+        ],
+        ensures: ["implies(result, current + addition <= limit)"]
+    )
+    public static func isWithinAliasExpansion(current: Int, addition: Int, limit: Int) -> Bool {
+        current + addition <= limit
+    }
+
+    /// Checks whether combined block and flow container nesting stays within `limit` without overflow.
+    @Proof(.realizes, .smt2("isWithinNestingDepth"))
+    @Spec(
+        requires: [
+            "blockDepth >= 0 && blockDepth <= 1_000_000", "flowDepth >= 0 && flowDepth <= 1_000_000", "limit >= 0"
+        ],
+        ensures: ["implies(result, blockDepth + flowDepth <= limit)"]
+    )
+    public static func isWithinNestingDepth(blockDepth: Int, flowDepth: Int, limit: Int) -> Bool {
+        blockDepth + flowDepth <= limit
+    }
 }

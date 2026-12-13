@@ -99,7 +99,13 @@ extension YAMLComposer {
             throw Diagnostic(.limitExceeded, at: at, "a merge past the limit of \(options.limits.aliases) aliases")
         }
         let size = nodes[Int(target)].size
-        guard min(expansion + size, Int.max / 2) <= options.limits.aliasExpansion else {
+        guard
+            MarkupLimits.isWithinAliasExpansion(
+                current: expansion,
+                addition: min(size, Int.max / 2 - expansion),
+                limit: options.limits.aliasExpansion
+            )
+        else {
             throw Diagnostic(
                 .limitExceeded,
                 at: at,

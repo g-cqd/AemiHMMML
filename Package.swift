@@ -54,6 +54,7 @@ let package = Package(
         .target(
             name: "AemiHMMMLCore",
             dependencies: [
+                .product(name: "Contracts", package: "Contracts"),
                 .product(name: "AemiKernel", package: "Aemi"),
                 .product(name: "AemiKernels", package: "Aemi"),
                 .product(name: "AemiText", package: "Aemi")

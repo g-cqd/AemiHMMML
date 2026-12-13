@@ -31,6 +31,60 @@
       "reference" : "smt2:canFitFence",
       "role" : "realizes",
       "statementFingerprint" : "4ae6b75570e51d21d4f12f563df4e2c6a47dd979c29f1c040b1fc67dcb4ba078"
+    },
+    {
+      "codeFingerprint" : "fb501bc086a95498e0872f70bd3fde1b27519276631afe9309722c3415b97199",
+      "declaration" : "Diagnostics.canRecordDiagnostic(recordedCount:capacity:)",
+      "line" : 18,
+      "path" : "Sources/AemiHMMMLCore/Diagnostics.swift",
+      "reference" : "smt2:canRecordDiagnostic",
+      "role" : "realizes",
+      "statementFingerprint" : "6f2bf5f72cf6083b9e8bd09efad439e5cdaf3c7762803b9ba8828b7fe640dc13"
+    },
+    {
+      "codeFingerprint" : "c2b32fd92c1af6178de3e5a98fe99b5beca7428576a9acbbca0659bb10a2e78e",
+      "declaration" : "Diagnostics.totalViolations(recordedCount:droppedCount:)",
+      "line" : 28,
+      "path" : "Sources/AemiHMMMLCore/Diagnostics.swift",
+      "reference" : "smt2:totalViolations",
+      "role" : "realizes",
+      "statementFingerprint" : "7cbb720285b6876eeafc7e749d5c57f824cea2ff94cef820dfd14cae1430088f"
+    },
+    {
+      "codeFingerprint" : "208ae07bfe9d4163aecbe0af577cc5ff520e4592e5b2040ebf5ebfb296df8092",
+      "declaration" : "MarkupLimits.clampBytes(_:to:)",
+      "line" : 72,
+      "path" : "Sources/AemiHMMMLCore/MarkupLimits.swift",
+      "reference" : "smt2:clampBytes",
+      "role" : "realizes",
+      "statementFingerprint" : "1663ff9432cb74d3df98272442abeae71db2949876516640e602352e0983501d"
+    },
+    {
+      "codeFingerprint" : "aaa37c94a67c1278441a5e323c6790363f295274b662b2ff0eb17e483af9be77",
+      "declaration" : "MarkupLimits.clampNonNegative(_:)",
+      "line" : 84,
+      "path" : "Sources/AemiHMMMLCore/MarkupLimits.swift",
+      "reference" : "smt2:clampNonNegative",
+      "role" : "realizes",
+      "statementFingerprint" : "531242ef5b10507904dfe50a844595190ac3bf481b4e016350bd70a097fc40bd"
+    },
+    {
+      "codeFingerprint" : "43cd329bf1b8787bd9bacc903f71c73a96b2925325e41c08266ace1d1f97f5c8",
+      "declaration" : "MarkupLimits.isWithinAliasExpansion(current:addition:limit:)",
+      "line" : 91,
+      "path" : "Sources/AemiHMMMLCore/MarkupLimits.swift",
+      "reference" : "smt2:isWithinAliasExpansion",
+      "role" : "realizes",
+      "statementFingerprint" : "272e66ffae37ae28f76c46e27c1d6990080dbc1aa241f3c90205c2ba27f72081"
+    },
+    {
+      "codeFingerprint" : "40a680b4e50f16ceff21515388fe7893991b9985b8a62a0479c4625048bde3db",
+      "declaration" : "MarkupLimits.isWithinNestingDepth(blockDepth:flowDepth:limit:)",
+      "line" : 101,
+      "path" : "Sources/AemiHMMMLCore/MarkupLimits.swift",
+      "reference" : "smt2:isWithinNestingDepth",
+      "role" : "realizes",
+      "statementFingerprint" : "642a7cc6d785f1afdccad0515d534dfd877d161e2fe7f05d3b0a9f6105b17260"
     }
   ],
   "findings" : [],
@@ -38,8 +92,8 @@
     {
       "mode" : "solver",
       "prover" : "smt2",
-      "solverChecksPassed" : 3,
-      "statementsChecked" : 11,
+      "solverChecksPassed" : 9,
+      "statementsChecked" : 30,
       "toolchain" : "aemiformal"
     }
   ],
@@ -51,5 +105,5 @@
     "smt2 SMT solver (aemiformal)"
   ],
   "tool" : "fcheck",
-  "version" : "0.11.0"
+  "version" : "0.8.3"
 }
