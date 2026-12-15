@@ -10,7 +10,17 @@
 //
 // Each target checks more than the absence of a crash: see its file.
 
+import Foundation
 import PackageDescription
+
+// `-sanitize=fuzzer` links libFuzzer's `main`, so it applies only to the harness executables (a global
+// `-Xswiftc` would also hit macro host tools like `ContractsMacros`).
+let fuzzerFlags: [String] = ProcessInfo.processInfo.environment["AEMI_HMMML_FUZZ"] == "1" ? ["-sanitize=fuzzer"] : []
+let harnessSwiftSettings: [SwiftSetting] = [
+    .swiftLanguageMode(.v6),
+    .unsafeFlags(["-parse-as-library"] + fuzzerFlags)
+]
+let harnessLinkerSettings: [LinkerSetting] = fuzzerFlags.isEmpty ? [] : [.unsafeFlags(fuzzerFlags)]
 
 let package = Package(
     name: "AemiHMMMLFuzz",
@@ -22,22 +32,26 @@ let package = Package(
             dependencies: [
                 .product(name: "AemiHMMMLCore", package: "AemiHMMML"), .product(name: "AemiYAML", package: "AemiHMMML")
             ],
-            swiftSettings: [.swiftLanguageMode(.v6)]
+            swiftSettings: harnessSwiftSettings,
+            linkerSettings: harnessLinkerSettings
         ),
         .executableTarget(
             name: "FuzzTOML",
             dependencies: [.product(name: "AemiTOML", package: "AemiHMMML")],
-            swiftSettings: [.swiftLanguageMode(.v6)]
+            swiftSettings: harnessSwiftSettings,
+            linkerSettings: harnessLinkerSettings
         ),
         .executableTarget(
             name: "FuzzEditorConfig",
             dependencies: [.product(name: "AemiConfigLines", package: "AemiHMMML")],
-            swiftSettings: [.swiftLanguageMode(.v6)]
+            swiftSettings: harnessSwiftSettings,
+            linkerSettings: harnessLinkerSettings
         ),
         .executableTarget(
             name: "FuzzKDL",
             dependencies: [.product(name: "AemiKDL", package: "AemiHMMML")],
-            swiftSettings: [.swiftLanguageMode(.v6)]
+            swiftSettings: harnessSwiftSettings,
+            linkerSettings: harnessLinkerSettings
         )
     ]
 )
