@@ -13,7 +13,7 @@ let strictSettings: [SwiftSetting] = [
 
 let aemiDependency: Package.Dependency = .package(
     url: "https://github.com/g-cqd/Aemi.git",
-    from: "0.1.9"
+    from: "0.1.10"
 )
 
 let aemiJSONDependency: Package.Dependency = .package(
